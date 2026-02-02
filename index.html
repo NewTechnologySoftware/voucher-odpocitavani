@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evidence - voucher</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #007bff;
+            --primary-green: #28a745;
+            --primary-orange: #fd7e14;
+            --primary-red: #dc3545;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --gray-text: #6c757d;
+            --border-color: #dee2e6;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: var(--border-color);
+            margin: 20px 0;
+        }
+
+        /* Tlačítka */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-blue { background-color: var(--primary-blue); }
+        .btn-green { background-color: var(--primary-green); }
+        .btn-orange { background-color: var(--primary-orange); }
+        .btn-red { background-color: var(--primary-red); }
+        .btn-gray { background-color: var(--gray-text); }
+
+        /* Sekce dluhu */
+        .voucher-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .voucher-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            margin: 10px 0;
+        }
+
+        /* Seznam objednávek */
+        .orders-header {
+            font-size: 1.2rem;
+            color: var(--gray-text);
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .order-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .order-header {
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+        }
+
+        .order-info h3 {
+            text-align: left;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .order-date {
+            color: var(--primary-green);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .arrow-icon {
+            transition: transform 0.3s ease;
+            color: var(--gray-text);
+        }
+
+        .order-card.open .arrow-icon {
+            transform: rotate(180deg);
+        }
+
+        .order-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: #f8f9fa;
+            border-top: 1px solid transparent;
+        }
+
+        .order-card.open .order-details {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .details-content {
+            padding: 15px;
+        }
+
+        .detail-row {
+            margin-bottom: 10px;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .price-tag {
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Formulářová "stránka" */
+        #form-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 100;
+            padding: 20px;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #form-page.active {
+            transform: translateY(0);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-text);
+        }
+
+        /* Radio buttons styling */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: flex-start;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .radio-option:hover {
+            background-color: #f8f9fa;
+        }
+
+        .radio-option input[type="radio"] {
+            margin-top: 4px;
+            margin-right: 10px;
+            transform: scale(1.2);
+            flex-shrink: 0;
+        }
+
+        .radio-option span {
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .error-msg {
+            color: var(--primary-red);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .btn-back {
+            background: transparent;
+            border: none;
+            color: var(--primary-blue);
+            font-size: 1rem;
+            margin-bottom: 15px;
+            cursor: pointer;
+            text-align: left;
+            padding: 0;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .warning-icon {
+            font-size: 3rem;
+            color: var(--primary-orange);
+            margin-bottom: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            color: var(--gray-text);
+            padding: 30px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-content">
+        <h1>Evidence pro stržení z voucheru</h1>
+        <hr>
+        <button class="btn btn-blue" onclick="openForm()">Zadat novou relaci</button>
+        <hr>
+
+        <div class="voucher-section">
+            <h3>Ke stržení z voucheru:</h3>
+            <div class="voucher-amount" id="total-voucher-display">0 Kč</div>
+            <button class="btn btn-orange" onclick="showWarningModal()">Odpočteno z voucheru</button>
+        </div>
+
+        <hr>
+        <h2 class="orders-header">Objednávky - záznamy:</h2>
+        <div id="orders-list">
+            <div class="empty-state">Načítání dat...</div>
+        </div>
+    </div>
+
+    <div id="form-page">
+        <button class="btn-back" onclick="closeForm()">← Zpět</button>
+        <h1>Zadání nové relace</h1>
+        <p style="color: var(--gray-text); font-size: 0.9rem; margin-bottom: 20px;">
+            Stačí zadat pouze ty relace, které jakkoli finančně zpracovává maminka nebo jsou jí sdělovány!
+        </p>
+        
+        <input type="hidden" id="edit-id">
+
+        <div class="form-group">
+            <label class="form-label">Název</label>
+            <input type="text" id="inp-name" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Poznámka (volitelné)</label>
+            <input type="text" id="inp-note" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Finanční obnos</label>
+            <div class="input-wrapper">
+                <input type="text" id="inp-price" class="form-control">
+                <span class="input-suffix">Kč</span>
+            </div>
+            <div class="error-msg" id="price-error">Je možné zadat pouze kladná čísla!</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Způsob platby</label>
+            <div class="radio-group">
+                <label class="radio-option">
+                    <input type="radio" name="paymentMethod" value="1" checked>
+                    <span>Placeno hotově vlastní cestou (maminka pouze o objednávce ví, ale vše řeším já, včetně své platby hotově)</span>
+                </label>
+                
+                <label class="radio-option">
+                    <input type="radio" name="paymentMethod" value="2">
+                    <span>Platba online (kartou, QR kód,...) přes maminku - stržení z voucheru</span>
+                </label>
+                
+                <label class="radio-option">
+                    <input type="radio" name="paymentMethod" value="3">
+                    <span>Platba přes maminku, hrazeno předem hotově (zaplatila maminka např. online nebo hotově při převzetí na výdejním místě), ale peníze jsem jí dal v plné výši hotově předem při objednání</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Datum</label>
+            <input type="date" id="inp-date" class="form-control">
+        </div>
+
+        <button class="btn btn-green" onclick="saveData()">Uložit</button>
+    </div>
+
+    <div class="modal-overlay" id="warning-modal">
+        <div class="modal-content">
+            <div class="warning-icon">⚠️</div>
+            <h3>Varování:</h3>
+            <p style="margin-top: 10px;">
+                Pokračováním dojde ke smazání aktuálního stavu peněz, který má maminka odečíst z voucheru. 
+                Udělat to pouze pokud právě odečetla daný stav peněz z voucheru: <strong id="modal-amount">0 Kč</strong>!
+            </p>
+            <div class="modal-buttons">
+                <button class="btn btn-red" onclick="processDeduction()">Smazat, pokračovat</button>
+                <button class="btn btn-green" onclick="closeWarningModal()">Zrušit, vrátit se</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="loading-modal">
+        <div class="modal-content" style="padding: 40px 20px;">
+            <div class="spinner"></div>
+            <h3>Systém pracuje...</h3>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, update } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA0BdS3RNFXyP3eO-JYgRN0C9EsE9KWOy0",
+            authDomain: "voucher-cc238.firebaseapp.com",
+            databaseURL: "https://voucher-cc238-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "voucher-cc238",
+            storageBucket: "voucher-cc238.firebasestorage.app",
+            messagingSenderId: "128875204482",
+            appId: "1:128875204482:web:b03644e6e8d39b159d499b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let ordersData = {}; 
+        let currentVoucherTotal = 0;
+
+        const ordersListEl = document.getElementById('orders-list');
+        const totalDisplayEl = document.getElementById('total-voucher-display');
+        const modalAmountEl = document.getElementById('modal-amount');
+        const inpPrice = document.getElementById('inp-price');
+        const priceError = document.getElementById('price-error');
+
+        inpPrice.addEventListener('input', function(e) {
+            const value = e.target.value;
+            if (/[^0-9]/.test(value)) {
+                priceError.style.display = 'block';
+                e.target.value = value.replace(/[^0-9]/g, '');
+            } else {
+                priceError.style.display = 'none';
+            }
+        });
+
+        window.formatDateCS = function(dateString) {
+            if (!dateString) return '';
+            const parts = dateString.split('-');
+            return `${parseInt(parts[2])}.${parseInt(parts[1])}.${parts[0]}`;
+        }
+
+        const ordersRef = ref(db, 'orders');
+        onValue(ordersRef, (snapshot) => {
+            ordersListEl.innerHTML = '';
+            ordersData = snapshot.val() || {};
+            const ordersArray = [];
+            for (let id in ordersData) {
+                ordersArray.push({ id, ...ordersData[id] });
+            }
+            ordersArray.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            currentVoucherTotal = 0;
+            ordersArray.forEach(order => {
+                if (order.status === 'voucher') currentVoucherTotal += parseInt(order.price);
+            });
+
+            totalDisplayEl.innerText = `${currentVoucherTotal} Kč`;
+            modalAmountEl.innerText = `${currentVoucherTotal} Kč`;
+
+            if (ordersArray.length === 0) {
+                ordersListEl.innerHTML = '<div class="empty-state">Zatím žádné objednávky</div>';
+            } else {
+                ordersArray.forEach(order => createOrderCard(order));
+            }
+        });
+
+        function createOrderCard(order) {
+            const card = document.createElement('div');
+            card.className = 'order-card';
+            
+            let paymentText = "";
+            let statusHtml = "";
+
+            if (order.paymentType == "1") {
+                paymentText = "Placeno hotově vlastní cestou (maminka pouze o objednávce ví, ale vše řeším já, včetně své platby hotově)";
+            } else if (order.paymentType == "2") {
+                paymentText = "Platba online (kartou, QR kód,...) přes maminku - stržení z voucheru";
+                if (order.status === 'voucher') {
+                    statusHtml = `<div class="detail-row"><span class="detail-label">Status:</span><span class="detail-value" style="color: var(--primary-red); font-weight: 700;">Čeká na stržení z voucheru</span></div>`;
+                } else {
+                    statusHtml = `<div class="detail-row"><span class="detail-label">Status:</span><span class="detail-value" style="color: var(--primary-green); font-weight: 700;">Strženo z voucheru</span></div>`;
+                }
+            } else if (order.paymentType == "3") {
+                paymentText = "Platba přes maminku, hrazeno předem hotově (zaplatila maminka např. online nebo hotově při převzetí na výdejním místě), ale peníze jsem jí dal v plné výši hotově předem při objednání";
+            }
+
+            card.innerHTML = `
+                <div class="order-header" onclick="toggleAccordion(this)">
+                    <div class="order-info">
+                        <h3>${order.name}</h3>
+                        <div class="order-date">${formatDateCS(order.date)}</div>
+                    </div>
+                    <div class="arrow-icon">▼</div>
+                </div>
+                <div class="order-details">
+                    <div class="details-content">
+                        <div class="detail-row"><span class="detail-label">Cena:</span><span class="detail-value price-tag">${order.price} Kč</span></div>
+                        <div class="detail-row"><span class="detail-label">Způsob platby:</span><span class="detail-value">${paymentText}</span></div>
+                        ${statusHtml}
+                        ${order.note ? `<div class="detail-row"><span class="detail-label">Poznámka:</span><span class="detail-value">${order.note}</span></div>` : ''}
+                        <div style="margin-top: 15px;"><button class="btn btn-gray" style="font-size: 0.9rem; padding: 8px;" onclick="editOrder('${order.id}')">Upravit</button></div>
+                    </div>
+                </div>`;
+            ordersListEl.appendChild(card);
+        }
+
+        window.toggleAccordion = function(headerElement) {
+            const card = headerElement.parentElement;
+            const content = card.querySelector('.order-details');
+            if (card.classList.contains('open')) {
+                card.classList.remove('open');
+                content.style.maxHeight = null;
+            } else {
+                card.classList.add('open');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        window.openForm = function() {
+            document.getElementById('edit-id').value = '';
+            document.getElementById('inp-name').value = '';
+            document.getElementById('inp-note').value = '';
+            document.getElementById('inp-price').value = '';
+            const radios = document.getElementsByName('paymentMethod');
+            radios.forEach(r => r.checked = false);
+            radios[0].checked = true;
+            document.getElementById('inp-date').value = new Date().toISOString().split('T')[0];
+            document.querySelector('#form-page h1').innerText = "Zadání nové relace";
+            document.getElementById('form-page').classList.add('active');
+        }
+
+        window.closeForm = function() {
+            document.getElementById('form-page').classList.remove('active');
+        }
+
+        window.saveData = function() {
+            const id = document.getElementById('edit-id').value;
+            const name = document.getElementById('inp-name').value;
+            const note = document.getElementById('inp-note').value;
+            const price = document.getElementById('inp-price').value;
+            const selectedRadio = document.querySelector('input[name="paymentMethod"]:checked');
+            const paymentType = selectedRadio ? selectedRadio.value : "1";
+            const date = document.getElementById('inp-date').value;
+
+            if (!name || !price || !date) { alert("Vyplňte prosím název, cenu a datum."); return; }
+
+            let status = (paymentType === "2") ? 'voucher' : 'completed';
+
+            // Logika zachování statusu při editaci
+            if (id && ordersData[id]) {
+                const oldOrder = ordersData[id];
+                // Pokud uživatel nezměnil typ platby, zachováme původní status (voucher/completed)
+                if (oldOrder.paymentType === paymentType) {
+                    status = oldOrder.status;
+                }
+            }
+
+            const dataPayload = { name, note, price, paymentType, date, status };
+
+            if (id) {
+                set(ref(db, 'orders/' + id), dataPayload).then(() => closeForm());
+            } else {
+                push(ref(db, 'orders'), dataPayload).then(() => closeForm());
+            }
+        }
+
+        window.editOrder = function(id) {
+            const order = ordersData[id];
+            if (!order) return;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('inp-name').value = order.name;
+            document.getElementById('inp-note').value = order.note || '';
+            document.getElementById('inp-price').value = order.price;
+            document.getElementById('inp-date').value = order.date;
+            document.getElementsByName('paymentMethod').forEach(r => { if (r.value == order.paymentType) r.checked = true; });
+            document.querySelector('#form-page h1').innerText = "Upravit relaci";
+            document.getElementById('form-page').classList.add('active');
+        }
+
+        window.showWarningModal = function() { document.getElementById('warning-modal').classList.add('active'); }
+        window.closeWarningModal = function() { document.getElementById('warning-modal').classList.remove('active'); }
+
+        window.processDeduction = function() {
+            closeWarningModal();
+            const loadingModal = document.getElementById('loading-modal');
+            loadingModal.classList.add('active');
+            const delay = Math.floor(Math.random() * (16000 - 6000 + 1) + 6000);
+
+            setTimeout(() => {
+                const updates = {};
+                for (let id in ordersData) {
+                    if (ordersData[id].status === 'voucher') updates['/orders/' + id + '/status'] = 'completed';
+                }
+                update(ref(db), updates).then(() => loadingModal.classList.remove('active'));
+            }, delay);
+        }
+    </script>
+</body>
+</html>
